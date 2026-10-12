@@ -1,4 +1,5 @@
 import pool from '../config/database.js';
+
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 /**
@@ -73,4 +74,56 @@ const loginUserController = async (req, res) => {
         res.status(500).json({ message: 'Internal server error' });
     }
 }
-export { registerUserController,loginUserController };
+/**
+ * @name logoutUserController
+ * @route GET /api/auth/logout   
+ * @description Logs out a user by clearing the JWT token from cookies and blacklisting the token.
+ * @access Public
+ */
+
+const logoutUserController = async (req, res) => {
+    const token = req.cookies.token;
+    if (!token) {
+        return res.status(400).json({ message: 'No token found' });
+    }
+    try {
+        // blacklisting the token
+        const blacklistQuery=`insert into blacklist_tokens(token)
+        values($1) returning *;`;
+        const result = await pool.query(blacklistQuery,[token]);
+        if(result.rows.length===0){
+            return res.status(500).json({ message: 'Failed to blacklist token' });
+        }
+        res.clearCookie('token');
+        res.status(200).json({ message: 'User logged out successfully' });
+    } catch (err) {
+        console.error(err.message);
+        res.status(500).json({ message: 'Internal server error' });
+    }
+}
+
+/**
+ * @namre getMeController
+ * @route GET /api/auth/get-me   
+ * @description Get the currently logged in user details 
+ * @access Private
+ */
+const getMeController = async (req, res) => {
+    const userId = req.user.id;
+    try{
+        const query=`select id,username,email from users where id=$1;`;
+        const result=await pool.query(query,[userId]);
+        if(result.rows.length===0){
+            return res.status(404).json({ message: 'User not found' });
+        }
+        const user=result.rows[0];
+        res.status(200).json({ user });
+    }
+    catch(err){
+        console.error(err.message);
+        res.status(500).json({ message: 'Internal server error' });
+    }
+}
+
+
+export { registerUserController,loginUserController,logoutUserController,getMeController };
