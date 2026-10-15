@@ -1,14 +1,15 @@
 import React from "react";
 import { useForm } from "react-hook-form";
-
+import { useNavigate,Link } from "react-router";
 const Register = () => {
+  let navigate=useNavigate();
   const {
     register,
     handleSubmit,
     reset,
     formState: { errors, isSubmitting },
   } = useForm();
-
+  
   const onSubmit = (data) => {
     console.log(data);
   };
@@ -116,12 +117,12 @@ const Register = () => {
 
         <p className="mt-6 text-center text-sm text-gray-400">
           Already have an account?{" "}
-          <a
-            href="/login"
-            className="font-medium text-amber-300 hover:text-amber-200"
+          <Link
+            to="/login"
+            className="font-medium text-amber-300 hover:text-amber-200 cursor-pointer transition-colors duration-200"
           >
             Login
-          </a>
+          </Link>
         </p>
       </div>
     </main>

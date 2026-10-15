@@ -1,7 +1,8 @@
 import React from "react";
 import { useForm } from "react-hook-form";
-
+import { useNavigate, Link } from "react-router";
 const Login = () => {
+
   const {
     register,
     handleSubmit,
@@ -95,12 +96,13 @@ const Login = () => {
 
         <p className="mt-6 text-center text-sm text-gray-400">
           Don't have an account?{" "}
-          <a
-            href="/register"
-            className="font-medium text-amber-300 hover:text-amber-200"
+          <Link
+            to="/register"
+            className="font-medium text-amber-300 hover:text-amber-200 cursor-pointer transition-colors duration-200"
           >
             Register
-          </a>
+          </Link>
+
         </p>
       </div>
     </main>
