@@ -1,8 +1,9 @@
 import React from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate, Link } from "react-router";
+import { useAuth } from "../hooks/useAuth";
 const Login = () => {
-
+  const {Loading,handleLogin}=useAuth();
   const {
     register,
     handleSubmit,
@@ -11,9 +12,13 @@ const Login = () => {
   } = useForm();
 
   const onSubmit = (data) => {
-    console.log(data);
+    handleLogin(data);
+    console.log(data)
+    
   };
-
+  if(Loading){
+    return (<main><h1>Loading...</h1></main>)
+  }
   return (
     <main className="min-h-screen bg-gray-900 p-6 flex items-center justify-center">
       <div className="w-full max-w-md rounded-xl border border-gray-700 bg-gray-700 p-8 shadow-lg">
