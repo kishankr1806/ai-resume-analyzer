@@ -11,7 +11,6 @@ function App() {
     <div className='min-h-screen bg-gray-900 m-0 p-6'>
       <AuthProvider>
         <RouterProvider router={router}>
-          hello world
         </RouterProvider>
       </AuthProvider>
     </div>

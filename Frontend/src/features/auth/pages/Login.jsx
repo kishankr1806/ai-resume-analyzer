@@ -4,6 +4,7 @@ import { useNavigate, Link } from "react-router";
 import { useAuth } from "../hooks/useAuth";
 const Login = () => {
   const {Loading,handleLogin}=useAuth();
+  const navigate=useNavigate();
   const {
     register,
     handleSubmit,
@@ -11,9 +12,9 @@ const Login = () => {
     formState: { errors, isSubmitting },
   } = useForm();
 
-  const onSubmit = (data) => {
-    handleLogin(data);
-    console.log(data)
+  const onSubmit = async(data) => {
+    await handleLogin(data);
+    navigate("/");
     
   };
   if(Loading){

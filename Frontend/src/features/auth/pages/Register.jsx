@@ -1,7 +1,9 @@
 import React from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate,Link } from "react-router";
+import { useAuth } from "../hooks/useAuth";
 const Register = () => {
+  const {Loading,handleRegister}=useAuth();
   let navigate=useNavigate();
   const {
     register,
@@ -10,10 +12,13 @@ const Register = () => {
     formState: { errors, isSubmitting },
   } = useForm();
   
-  const onSubmit = (data) => {
-    console.log(data);
+  const onSubmit = async(data) => {
+    await handleRegister(data);
+    navigate("/");
   };
-
+  if(Loading){
+    return (<main><h1>Loading...</h1></main>)
+  }
   return (
     <main className="min-h-screen bg-gray-900 p-6 flex items-center justify-center">
       <div className="w-full max-w-md rounded-xl border border-gray-700 bg-gray-700 p-8 shadow-lg">
