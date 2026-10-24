@@ -1,0 +1,61 @@
+import { PDFParse } from 'pdf-parse';
+import generateInterviewReport from '../Services/ai.service.js';
+import pool from '../config/database.js';
+const generateInterviewReportController = async (req, res) => {
+    const resumeFile = req.file;
+    if (!resumeFile) {
+        return res.status(400).json({ error: "Resume file is required" });
+    }
+    const parser = new PDFParse({ data: resumeFile.buffer });
+    try {
+        const result = await parser.getText();
+        const resumeContent = result.text;
+
+        console.log(resumeContent);
+        const { selfDescription, jobDescription } = req.body;
+        if (!selfDescription || !jobDescription) {
+            return res.status(400).json({ error: "Self-description and job description are required" });
+        }
+        const interviewReport = await generateInterviewReport({
+            resume: resumeContent,
+            selfDescription,
+            jobDescription,
+        });
+        const insertQuery = `
+            insert into interview_reports(
+                user_id,
+                title,
+                resume,
+                self_description,
+                job_description,
+                match_score,
+                technical_questions,
+                behavioral_questions,
+                skill_gaps,
+                preparation_plan    
+            )
+            values($1,$2,$3,$4,$5,$6,$7::jsonb,$8::jsonb,$9::jsonb,$10::jsonb) returning *;
+        `;
+        const title = `Interview Report - ${jobDescription.slice(0, 50)}`;
+        const insertResult = await pool.query(insertQuery, [
+            req.user.id,
+            title,
+            resumeContent,
+            selfDescription,
+            jobDescription,
+            interviewReport.matchScore,
+            JSON.stringify(interviewReport.technicalQuestions ?? []),
+            JSON.stringify(interviewReport.behavioralQuestions ?? []),
+            JSON.stringify(interviewReport.skillGaps ?? []),
+            JSON.stringify(interviewReport.preparationPlan ?? [])
+        ]);
+        const savedReport = insertResult.rows[0];
+        res.status(201).json({ message: "Interview report generated successfully", interviewReport: savedReport });
+    } catch (error) {
+        console.error("Error generating interview report:", error);
+        res.status(500).json({ error: "Failed to generate interview report" });
+    } finally {
+        await parser.destroy();
+    }
+}
+export default { generateInterviewReportController }

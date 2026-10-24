@@ -34,6 +34,7 @@
  *      day:Number,
  *      focus:String,
  *      tasks:[String]
- * }
+ * },
+ *
  * ]
  */

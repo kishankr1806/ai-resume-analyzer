@@ -2,7 +2,7 @@ import express from 'express';
 import cors from 'cors'
 import cookieParser from 'cookie-parser';
 import authRouter from './routes/auth.routes.js';
-
+import interviewRouter from './routes/interview.routes.js';
 const app = express();
 
 app.use(cors({
@@ -15,5 +15,8 @@ app.use(cookieParser());
 
 /* initialize the authentication routes */
 app.use('/api/auth', authRouter);
+
+/* initialize the interview routes*/
+app.use('/api/interview',interviewRouter);
 
 export default app;
