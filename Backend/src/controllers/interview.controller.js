@@ -45,7 +45,7 @@ const generateInterviewReportController = async (req, res) => {
             jobDescription,
             interviewReport.matchScore,
             JSON.stringify(interviewReport.technicalQuestions ?? []),
-            JSON.stringify(interviewReport.behavioralQuestions ?? []),
+            JSON.stringify(interviewReport.behaviouralQuestions ?? []),
             JSON.stringify(interviewReport.skillGaps ?? []),
             JSON.stringify(interviewReport.preparationPlan ?? [])
         ]);
