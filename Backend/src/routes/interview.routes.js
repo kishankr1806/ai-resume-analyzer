@@ -10,4 +10,20 @@ import upload  from '../middlewares/file.middleware.js';
  */
 interviewRouter.post('/',authMiddleware.authUser,upload.single('resume'),interviewController.generateInterviewReportController);
 
+/**
+ * @route GET /api/interview/report/:interviewId
+ * @description get interview report based on the interviewId provided by the user
+ * @access private
+ */
+
+interviewRouter.get('/report/:interviewId',authMiddleware.authUser,interviewController.getInterviewReportController);  
+
+/**
+ * @route GET /api/interview/
+ * @description get all interview reports of the user
+ * @access private
+ */
+interviewRouter.get('/',authMiddleware.authUser,interviewController.getAllInterviewReportsController);
+ 
+
 export default interviewRouter;

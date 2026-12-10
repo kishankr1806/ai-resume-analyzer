@@ -1,7 +1,11 @@
-import React from "react";
+import React,{useState,useRef} from "react";
 import { useForm } from "react-hook-form";
-
+import { useInterview } from "../hooks/useInterview.js";
 const Home = () => {
+  const {loading,generateReport}=useInterview();
+  const [SelfDescription, setSelfDescription] = useState("")
+  const [JobDescription, setJobDescription] = useState("")
+  const resumeInputRef=useRef();
   const {
     register,
     handleSubmit,
@@ -58,6 +62,7 @@ const Home = () => {
               {...register("selfDescription", {
                 required: "Self description is required",
               })}
+              onChange={(e)=>{setSelfDescription(e.target.value)}}
             />
 
             {errors.selfDescription && (
@@ -95,6 +100,7 @@ const Home = () => {
                     files[0]?.type === "application/pdf" ||
                     "Please upload a PDF file",
                 })}
+                ref={resumeInputRef}
               />
 
               <p className="mt-3 text-xs text-gray-500">
@@ -133,6 +139,7 @@ const Home = () => {
               {...register("jobDescription", {
                 required: "Job description is required",
               })}
+              onChange={(e)=>{setJobDescription(e.target.value)}}
             />
 
             {errors.jobDescription && (

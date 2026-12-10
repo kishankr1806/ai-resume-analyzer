@@ -3,6 +3,7 @@ import cors from 'cors'
 import cookieParser from 'cookie-parser';
 import authRouter from './routes/auth.routes.js';
 import interviewRouter from './routes/interview.routes.js';
+
 const app = express();
 
 app.use(cors({

@@ -59,6 +59,7 @@ const interviewReportSchema = z.object({
     )
     .length(7)
     .describe("Seven-day preparation plan"),
+  title: z.string().describe("Title of the interview report"),
 });
 
 // Convert the Zod schema to JSON Schema for Gemini

@@ -1,6 +1,13 @@
 import { PDFParse } from 'pdf-parse';
 import generateInterviewReport from '../Services/ai.service.js';
 import pool from '../config/database.js';
+
+/**
+ * @description Controller to generate interview report based on the job description and resume pdf and self-description provided by the user
+ * @param {Object} req - Express request object
+ * @param {Object} res - Express response object
+ * @returns {Object} - JSON response with the generated interview report or error message
+ */
 const generateInterviewReportController = async (req, res) => {
     const resumeFile = req.file;
     if (!resumeFile) {
@@ -58,4 +65,39 @@ const generateInterviewReportController = async (req, res) => {
         await parser.destroy();
     }
 }
-export default { generateInterviewReportController }
+/**
+* @description Controller to get interview report based on the interviewId provided by the user
+ */
+const getInterviewReportController = async (req, res) => {
+    const { interviewId } = req.params;
+    try {
+        const interviewReportQuery = `
+            select * from interview_reports where id = $1 and user_id = $2;
+        `;
+        const result = await pool.query(interviewReportQuery, [interviewId, req.user.id]);
+        if (result.rows.length === 0) {
+            return res.status(404).json({ error: "Interview report not found" });
+        }
+        res.status(200).json({ interviewReport: result.rows[0] });
+    } catch (error) {
+        console.error("Error fetching interview report:", error);
+        res.status(500).json({ error: "Failed to fetch interview report" });
+    }
+}
+/**
+ * @description Controller to get all interview reports of the user
+ */
+const getAllInterviewReportsController = async (req, res) => {
+    try{
+        const interviewReportsQuery = `
+            select title from interview_reports where user_id = $1 order by created_at desc;
+        `;
+        const result = await pool.query(interviewReportsQuery, [req.user.id]);
+        res.status(200).json({ interviewReports: result.rows });
+    }
+    catch (error) {
+        console.error("Error fetching interview reports:", error);
+        res.status(500).json({ error: "Failed to fetch interview reports" });
+    }
+}
+export default { generateInterviewReportController, getInterviewReportController,getAllInterviewReportsController };
