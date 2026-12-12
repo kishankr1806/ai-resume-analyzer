@@ -1,5 +1,5 @@
 import { PDFParse } from 'pdf-parse';
-import generateInterviewReport from '../Services/ai.service.js';
+import {generateInterviewReport,generateResumePDF} from '../Services/ai.service.js';
 import pool from '../config/database.js';
 
 /**
@@ -88,16 +88,47 @@ const getInterviewReportController = async (req, res) => {
  * @description Controller to get all interview reports of the user
  */
 const getAllInterviewReportsController = async (req, res) => {
-    try{
-        const interviewReportsQuery = `
-            select title from interview_reports where user_id = $1 order by created_at desc;
-        `;
-        const result = await pool.query(interviewReportsQuery, [req.user.id]);
-        res.status(200).json({ interviewReports: result.rows });
+  try {
+    const interviewReportsQuery = `
+      SELECT id, title, match_score, created_at
+      FROM interview_reports
+      WHERE user_id = $1
+      ORDER BY created_at DESC;
+    `;
+    const result = await pool.query(interviewReportsQuery, [req.user.id]);
+    res.status(200).json({ interviewReports: result.rows });
+  } catch (error) {
+    console.error("Error fetching interview reports:", error);
+    res.status(500).json({ error: "Failed to fetch interview reports" });
+  }
+};
+/**
+ * @description Controller to generate resume PDF based on the self-description and job description provided and resume content extracted from the uploaded PDF file
+ */
+const generateResumePDFController = async (req, res) => {
+  const { interviewId } = req.params;
+  const query = `SELECT * FROM interview_reports WHERE id = $1 AND user_id = $2;`;
+
+  try {
+    const result = await pool.query(query, [interviewId, req.user.id]);
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: "Interview report not found" });
     }
-    catch (error) {
-        console.error("Error fetching interview reports:", error);
-        res.status(500).json({ error: "Failed to fetch interview reports" });
-    }
-}
-export default { generateInterviewReportController, getInterviewReportController,getAllInterviewReportsController };
+
+    const { self_description, resume, job_description } = result.rows[0];
+
+    const pdfBuffer = await generateResumePDF({
+      selfDescription: self_description,
+      resume,
+      jobDescription: job_description,
+    });
+
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Disposition", `attachment; filename="resume-${interviewId}.pdf"`);
+    res.send(Buffer.from(pdfBuffer));
+  } catch (error) {
+    console.error("Error generating resume PDF:", error);
+    res.status(500).json({ error: "Failed to generate resume PDF" });
+  }
+};
+export default { generateInterviewReportController, getInterviewReportController,getAllInterviewReportsController,generateResumePDFController };

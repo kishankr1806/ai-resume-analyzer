@@ -25,5 +25,11 @@ interviewRouter.get('/report/:interviewId',authMiddleware.authUser,interviewCont
  */
 interviewRouter.get('/',authMiddleware.authUser,interviewController.getAllInterviewReportsController);
  
-
+/**
+ * @route GET /api/interview/resume/pdf/:interviewId
+ * @description generate resume pdf based on the self-description and job description provided and resume content extracted from the uploaded pdf file
+ * @access private
+ */
+interviewRouter.post('/resume/pdf/:interviewId',authMiddleware.authUser,interviewController.generateResumePDFController);
+ 
 export default interviewRouter;

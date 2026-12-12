@@ -2,6 +2,7 @@
 import "dotenv/config";
 import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
+import puppeteer from "puppeteer";
 
 const ai = new GoogleGenAI({
   apiKey: process.env.GEMINI_API_KEY,
@@ -70,7 +71,7 @@ const generateInterviewReport = async ({
   selfDescription,
   jobDescription,
 }) => {
-    console.log("Generating interview report with the following inputs:");
+  console.log("Generating interview report with the following inputs:");
   const prompt = `
 You are an expert technical interviewer, resume evaluator,
 and career preparation coach.
@@ -133,8 +134,89 @@ Requirements:
     console.error(validatedResponse.error.issues);
     throw new Error("Generated interview report failed validation");
   }
-  
+
   return validatedResponse.data;
 };
 
-export default generateInterviewReport;
+const generatePDFfromHTML = async (htmlContent) => {
+  const browser = await puppeteer.launch();
+  try {
+    const page = await browser.newPage();
+    await page.setContent(htmlContent, { waitUntil: "domcontentloaded" });
+
+    const pdfBuffer = await page.pdf({
+      format: "A4",
+      printBackground: true,
+      margin: {
+        top: "12mm",
+        right: "12mm",
+        bottom: "12mm",
+        left: "12mm",
+      },
+    });
+
+    return pdfBuffer;
+  } finally {
+    await browser.close();
+  }
+}
+
+const generateResumePDF = async ({ selfDescription, resume, jobDescription }) => {
+  const resumePDFschema = z.object({
+    html: z.string().describe("HTML content of the resume PDF"),
+  });
+  const prompt = `
+You are an expert resume writer, ATS specialist, and career preparation coach.
+Analyze the candidate's self-description and resume against the supplied job description,
+and generate a tailored, ATS-friendly resume in HTML format.
+
+SELF-DESCRIPTION:
+${selfDescription}
+
+CANDIDATE RESUME:
+${resume}
+
+JOB DESCRIPTION:
+${jobDescription}
+
+Requirements:
+1. Return a complete, standalone HTML document (<!DOCTYPE html> ... </html>) with embedded <style> CSS.
+2. Tailor the summary, skills, and project bullet points to align with keywords and requirements from the job description.
+3. Do NOT invent qualifications, companies, degrees, or experience not present in the original resume or self-description.
+4. Format cleanly for a single A4 page: readable sans-serif font, clear section headings, subtle accent color, compact margins, and no external CSS or font links.
+5. Keep bullet points concise, measurable, and action-oriented.
+6. Return valid JSON matching the supplied schema with no Markdown or extra commentary.
+`;
+  const res = await ai.interactions.create({
+    model: "gemini-3.5-flash-lite",
+    input: prompt,
+    response_format: {
+      type: "text",
+      mime_type: "application/json",
+      schema: z.toJSONSchema(resumePDFschema),
+    },
+  });
+
+  if (!res.output_text) {
+    throw new Error("Gemini returned an empty response");
+  }
+
+  let parsedResponse;
+
+  try {
+    parsedResponse = JSON.parse(res.output_text);
+  } catch {
+    throw new Error("Gemini returned invalid JSON");
+  }
+
+  const validatedResponse = resumePDFschema.safeParse(parsedResponse);
+
+  if (!validatedResponse.success) {
+    console.error(validatedResponse.error.issues);
+    throw new Error("Generated resume PDF failed validation");
+  }
+  const pdfBuffer = await generatePDFfromHTML(validatedResponse.data.html);
+  return pdfBuffer;
+};
+
+export { generateInterviewReport, generateResumePDF };

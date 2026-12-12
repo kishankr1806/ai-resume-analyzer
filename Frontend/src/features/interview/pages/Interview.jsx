@@ -58,10 +58,21 @@ const RoadMapDay = ({ day }) => (
 
 const Interview = () => {
   const [activeNav, setActiveNav] = useState("technical");
-  const { report, getReportById, loading, getResumePdf } = useInterview();
+  const { report, getReportById, loading, generateResumePDFReport } = useInterview();
   const { interviewId } = useParams();
   const navigate = useNavigate();
+  const [downloading, setDownloading] = useState(false);
 
+  const handleDownload = async () => {
+    try {
+      setDownloading(true);
+      await generateResumePDFReport(interviewId);
+    } catch (error) {
+      console.error("Failed to download resume PDF:", error);
+    } finally {
+      setDownloading(false);
+    }
+  };
   useEffect(() => {
     if (interviewId) {
       getReportById(interviewId);
@@ -86,8 +97,8 @@ const Interview = () => {
     matchScore >= 80
       ? "border-green-400 text-green-400"
       : matchScore >= 60
-      ? "border-amber-400 text-amber-400"
-      : "border-red-400 text-red-400";
+        ? "border-amber-400 text-amber-400"
+        : "border-red-400 text-red-400";
 
   return (
     <main className="min-h-screen bg-gray-900 p-6 text-white">
@@ -123,11 +134,10 @@ const Interview = () => {
               <button
                 key={tab.id}
                 onClick={() => setActiveNav(tab.id)}
-                className={`rounded-xl px-4 py-2 text-sm font-semibold ${
-                  activeNav === tab.id
-                    ? "bg-amber-400 text-gray-900"
-                    : "text-gray-300 hover:bg-gray-700"
-                }`}
+                className={`rounded-xl px-4 py-2 text-sm font-semibold ${activeNav === tab.id
+                  ? "bg-amber-400 text-gray-900"
+                  : "text-gray-300 hover:bg-gray-700"
+                  }`}
               >
                 {tab.label}
               </button>
@@ -135,10 +145,11 @@ const Interview = () => {
           </div>
 
           <button
-            onClick={() => getResumePdf(interviewId)}
-            className="rounded-xl bg-amber-300 px-4 py-2 text-sm font-bold text-gray-900 hover:bg-amber-200"
+            onClick={handleDownload}
+            disabled={downloading}
+            className="rounded-xl bg-amber-300 px-4 py-2 text-sm font-bold text-gray-900 hover:bg-amber-200 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            Download Resume
+            {downloading ? "Generating PDF..." : "Download Resume"}
           </button>
         </div>
 
@@ -198,8 +209,8 @@ const Interview = () => {
                 {matchScore >= 80
                   ? "Strong match for this role"
                   : matchScore >= 60
-                  ? "Moderate match"
-                  : "Needs improvement"}
+                    ? "Moderate match"
+                    : "Needs improvement"}
               </p>
             </div>
 
@@ -218,13 +229,12 @@ const Interview = () => {
                   >
                     <span className="text-gray-200">{gap.skill}</span>
                     <span
-                      className={`text-xs font-semibold capitalize ${
-                        gap.severity === "high"
-                          ? "text-red-400"
-                          : gap.severity === "medium"
+                      className={`text-xs font-semibold capitalize ${gap.severity === "high"
+                        ? "text-red-400"
+                        : gap.severity === "medium"
                           ? "text-amber-400"
                           : "text-gray-400"
-                      }`}
+                        }`}
                     >
                       {gap.severity}
                     </span>

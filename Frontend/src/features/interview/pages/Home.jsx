@@ -1,11 +1,18 @@
-import React,{useState,useRef} from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { useForm } from "react-hook-form";
+import { useNavigate } from "react-router";
 import { useInterview } from "../hooks/useInterview.js";
+
 const Home = () => {
-  const {loading,generateReport}=useInterview();
-  const [SelfDescription, setSelfDescription] = useState("")
-  const [JobDescription, setJobDescription] = useState("")
-  const resumeInputRef=useRef();
+  const { loading, reports = [], generateReport, getReports } = useInterview();
+  const [showAll, setShowAll] = useState(false);
+  const navigate = useNavigate();
+  const recentReportsRef = useRef(null);
+
+  const scrollToRecent = () => {
+    recentReportsRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
+
   const {
     register,
     handleSubmit,
@@ -13,9 +20,46 @@ const Home = () => {
     formState: { errors, isSubmitting },
   } = useForm();
 
-  const onSubmit = async (data) => {
-    console.log(data);
+  useEffect(() => {
+    getReports();
+  }, []);
+
+  const onSubmit = async (formData) => {
+    const resumeFile = formData.resume[0];
+
+    try {
+      const data = await generateReport(
+        formData.selfDescription,
+        resumeFile,
+        formData.jobDescription
+      );
+
+      if (data?.id) {
+        navigate(`/interview/${data.id}`);
+      }
+    } catch (error) {
+      console.error("Error generating interview report:", error);
+    }
   };
+
+  if (isSubmitting) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-gray-900 p-6 text-white">
+        <div className="flex max-w-sm flex-col items-center rounded-2xl border border-gray-700 bg-gray-800 p-8 text-center shadow-2xl">
+          <div className="mb-4 h-12 w-12 animate-spin rounded-full border-4 border-gray-600 border-t-amber-400" />
+          <h3 className="text-lg font-semibold text-white">
+            Analyzing Your Resume
+          </h3>
+          <p className="mt-2 text-sm text-gray-400">
+            Matching your experience against the job description and generating
+            your interview report...
+          </p>
+        </div>
+      </main>
+    );
+  }
+
+  const visibleReports = showAll ? reports : reports.slice(0, 3);
 
   return (
     <main className="min-h-screen bg-gray-900 p-6 text-white">
@@ -33,7 +77,29 @@ const Home = () => {
             Upload your resume and match your skills with your dream job.
           </p>
         </div>
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-amber-400">
+              AI-Powered Career Assistant
+            </p>
 
+            <h1 className="text-3xl font-bold sm:text-4xl">
+              AI Resume Analyzer
+            </h1>
+
+            <p className="mt-3 text-gray-400">
+              Upload your resume and match your skills with your dream job.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={scrollToRecent}
+            className="rounded-xl border border-gray-600 bg-gray-800 px-4 py-2.5 text-sm font-semibold text-amber-400 transition hover:border-amber-400 hover:bg-gray-700"
+          >
+            Recent Reports ({reports.length}) ↓
+          </button>
+        </div>
         <form
           onSubmit={handleSubmit(onSubmit)}
           className="space-y-7 rounded-2xl border border-gray-700 bg-gray-800 p-6 shadow-xl sm:p-8"
@@ -62,7 +128,6 @@ const Home = () => {
               {...register("selfDescription", {
                 required: "Self description is required",
               })}
-              onChange={(e)=>{setSelfDescription(e.target.value)}}
             />
 
             {errors.selfDescription && (
@@ -97,15 +162,12 @@ const Home = () => {
                 {...register("resume", {
                   required: "Resume is required",
                   validate: (files) =>
-                    files[0]?.type === "application/pdf" ||
+                    files?.[0]?.type === "application/pdf" ||
                     "Please upload a PDF file",
                 })}
-                ref={resumeInputRef}
               />
 
-              <p className="mt-3 text-xs text-gray-500">
-                PDF format only
-              </p>
+              <p className="mt-3 text-xs text-gray-500">PDF format only</p>
             </div>
 
             {errors.resume && (
@@ -139,7 +201,6 @@ const Home = () => {
               {...register("jobDescription", {
                 required: "Job description is required",
               })}
-              onChange={(e)=>{setJobDescription(e.target.value)}}
             />
 
             {errors.jobDescription && (
@@ -161,15 +222,87 @@ const Home = () => {
 
             <button
               type="submit"
-              disabled={isSubmitting}
-              className="flex-1 rounded-xl bg-amber-300 px-5 py-3 font-bold text-gray-900 transition hover:bg-amber-200 disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex-1 rounded-xl bg-amber-300 px-5 py-3 font-bold text-gray-900 transition hover:bg-amber-200"
             >
-              {isSubmitting
-                ? "Generating Report..."
-                : "Analyze Resume"}
+              Analyze Resume
             </button>
           </div>
         </form>
+
+        {/* Recent Reports Pane */}
+        <section ref={recentReportsRef} className="mt-10 rounded-2xl border border-gray-700 bg-gray-800 p-6 shadow-xl sm:p-8">
+          <div className="mb-5 flex items-center justify-between">
+            <h2 className="text-xl font-bold text-white">Recent Reports</h2>
+            <span className="text-sm text-gray-400">
+              {reports.length} total
+            </span>
+          </div>
+
+          {loading ? (
+            <p className="py-6 text-center text-sm text-gray-400">
+              Loading recent reports...
+            </p>
+          ) : reports.length === 0 ? (
+            <p className="rounded-xl border border-gray-700 bg-gray-900 p-6 text-center text-sm text-gray-400">
+              No reports yet. Submit the form above to generate your first one.
+            </p>
+          ) : (
+            <>
+              <div className="space-y-3">
+                {visibleReports.map((item) => {
+                  const score = Math.round(
+                    item.match_score ?? item.matchScore ?? 0
+                  );
+                  const dateStr = item.created_at || item.createdAt;
+                  const scoreColor =
+                    score >= 80
+                      ? "text-green-400"
+                      : score >= 60
+                        ? "text-amber-400"
+                        : "text-red-400";
+
+                  return (
+                    <div
+                      key={item.id}
+                      onClick={() => navigate(`/interview/${item.id}`)}
+                      className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-gray-700 bg-gray-900 p-4 transition hover:border-amber-400"
+                    >
+                      <div className="min-w-0">
+                        <h3 className="truncate font-semibold text-white">
+                          {item.title || "Interview Report"}
+                        </h3>
+                        {dateStr && (
+                          <p className="mt-1 text-xs text-gray-400">
+                            {new Date(dateStr).toLocaleDateString()}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="flex shrink-0 items-center gap-3">
+                        <span className={`text-sm font-bold ${scoreColor}`}>
+                          {score}%
+                        </span>
+                        <span className="text-gray-500">→</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {reports.length > 3 && (
+                <button
+                  type="button"
+                  onClick={() => setShowAll(!showAll)}
+                  className="mt-5 w-full rounded-xl border border-gray-600 py-2.5 text-sm font-semibold text-gray-300 transition hover:bg-gray-700 hover:text-white"
+                >
+                  {showAll
+                    ? "Show Less"
+                    : `View More (${reports.length - 3} more)`}
+                </button>
+              )}
+            </>
+          )}
+        </section>
       </div>
     </main>
   );
