@@ -2,11 +2,12 @@ import React, { useEffect, useState, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router";
 import { useInterview } from "../hooks/useInterview.js";
-
+import { useAuth } from "../../auth/hooks/useAuth.js";
 const Home = () => {
   const { loading, reports = [], generateReport, getReports } = useInterview();
   const [showAll, setShowAll] = useState(false);
   const navigate = useNavigate();
+  const { handleLogout } = useAuth();
   const recentReportsRef = useRef(null);
 
   const scrollToRecent = () => {
@@ -64,19 +65,6 @@ const Home = () => {
   return (
     <main className="min-h-screen bg-gray-900 p-6 text-white">
       <div className="mx-auto max-w-3xl py-8">
-        <div className="mb-8">
-          <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-amber-400">
-            AI-Powered Career Assistant
-          </p>
-
-          <h1 className="text-3xl font-bold sm:text-4xl">
-            AI Resume Analyzer
-          </h1>
-
-          <p className="mt-3 text-gray-400">
-            Upload your resume and match your skills with your dream job.
-          </p>
-        </div>
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-amber-400">
@@ -92,13 +80,23 @@ const Home = () => {
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={scrollToRecent}
-            className="rounded-xl border border-gray-600 bg-gray-800 px-4 py-2.5 text-sm font-semibold text-amber-400 transition hover:border-amber-400 hover:bg-gray-700"
-          >
-            Recent Reports ({reports.length}) ↓
-          </button>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={scrollToRecent}
+              className="rounded-xl border border-gray-600 bg-gray-800 px-4 py-2.5 text-sm font-semibold text-amber-400 transition hover:border-amber-400 hover:bg-gray-700"
+            >
+              Recent Reports ({reports.length}) ↓
+            </button>
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="rounded-xl border border-red-500/40 bg-gray-800 px-4 py-2.5 text-sm font-semibold text-red-400 transition hover:border-red-400 hover:bg-red-500/10"
+            >
+              Logout
+            </button>
+          </div>
         </div>
         <form
           onSubmit={handleSubmit(onSubmit)}

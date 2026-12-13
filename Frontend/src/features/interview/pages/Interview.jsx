@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from "react";
 import { useInterview } from "../hooks/useInterview.js";
 import { useNavigate, useParams } from "react-router";
-
+import { useAuth } from "../../auth/hooks/useAuth.js"
 const QuestionCard = ({ item, index }) => {
   const [open, setOpen] = useState(false);
-
+  
   return (
     <div className="p-4">
       <button
@@ -62,7 +62,7 @@ const Interview = () => {
   const { interviewId } = useParams();
   const navigate = useNavigate();
   const [downloading, setDownloading] = useState(false);
-
+  const { handleLogout } = useAuth();
   const handleDownload = async () => {
     try {
       setDownloading(true);
@@ -115,12 +115,22 @@ const Interview = () => {
             <p className="mt-1 text-sm text-gray-400">{report.title}</p>
           </div>
 
-          <button
-            onClick={() => navigate("/")}
-            className="rounded-xl border border-gray-600 px-4 py-2 text-sm font-medium text-gray-300 hover:bg-gray-800 hover:text-white"
-          >
-            ← New Analysis
-          </button>
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => navigate("/")}
+              className="rounded-xl border border-gray-600 px-4 py-2 text-sm font-medium text-gray-300 hover:bg-gray-800 hover:text-white"
+            >
+              ← New Analysis
+            </button>
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="rounded-xl border border-red-500/40 bg-gray-800 px-4 py-2 text-sm font-semibold text-red-400 transition hover:border-red-400 hover:bg-red-500/10"
+            >
+              Logout
+            </button>
+          </div>
         </div>
 
         {/* Tabs & Download */}

@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "dotenv": "^18.0.10",
     "puppeteer": "^26.1.0"
   }
 }
