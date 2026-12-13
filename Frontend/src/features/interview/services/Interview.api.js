@@ -35,11 +35,15 @@ export const getAllInterviewReports=async()=>{
     return response.data;
 }
 /**
-* @description Generate a resume PDF based on the self-description, resume content, and job description associated with the provided interview ID.
+ * @description Generate a resume PDF based on the self-description, resume content, and job description associated with the provided interview ID.
  */
-export const generateResumePDF=async(interviewId)=>{
-    const response=await api.post(`/api/interview/resume/pdf/${interviewId}`,{
-        responseType:"blob",
-    });
-    return response.data;
-}
+export const generateResumePDF = async (interviewId) => {
+  const response = await api.post(
+    `/api/interview/resume/pdf/${interviewId}`,
+    null,
+    {
+      responseType: "blob",
+    }
+  );
+  return response.data;
+};
