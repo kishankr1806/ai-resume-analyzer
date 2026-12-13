@@ -48,7 +48,7 @@ export const useAuth = () => {
     const fetchUser = async () => {
         try {
             const data = await getMe();
-            setUser(data.user);
+            setUser(data?.user ?? null);
         } catch (err) {
             setUser(null);
             console.error("Failed to fetch user", err);
