@@ -3,7 +3,7 @@ import Login from "./features/auth/pages/Login.jsx";
 import Register from "./features/auth/pages/Register.jsx";
 import ProtectedRoute from "./features/auth/components/ProtectedRoute.jsx";
 import Home from "./features/interview/pages/Home.jsx";
-import Interview from "./features/interview/pages/interview.jsx";
+import Interview from "./features/interview/pages/Interview.jsx";
 const router = createBrowserRouter([
   {
     path: "/login",
