@@ -9,8 +9,8 @@ export const useAuth = () => {
     const handleLogin = async ({ email, password }) => {
         setLoading(true);
         try {
-            const res = await login({ email, password });
-            setUser(res.user);
+            const data = await login({ email, password });
+            setUser(data?.user ?? null);
         }
         catch (error) {
             console.error("Login failed", error);
@@ -22,8 +22,8 @@ export const useAuth = () => {
     const handleRegister = async ({ username, email, password }) => {
         setLoading(true);
         try {
-            const res = await register({ username, email, password });
-            setUser(res.user);
+            const data = await register({ username, email, password });
+            setUser(data?.user ?? null);
         }
         catch (error) {
             console.error("Register failed", error);
